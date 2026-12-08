@@ -1,6 +1,6 @@
 module example.com/container-monitor
 
-go 1.27.3
+go 1.27.5
 
 require (
 	github.com/qpoint-io/qtap v0.0.0

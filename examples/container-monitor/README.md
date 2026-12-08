@@ -108,4 +108,4 @@ docker stop container-monitor-demo
 docker rm container-monitor-demo
 ```
 
-The module requires the same Go version as the checkout, currently Go 1.27.1.
+The module requires the same Go version as the checkout, currently Go 1.27.5.

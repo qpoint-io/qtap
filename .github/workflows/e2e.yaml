@@ -17,7 +17,8 @@ on:
 
 jobs:
   e2e:
-    runs-on: ubuntu-latest
+    # Keep kernel-sensitive tracepoint tests on the runner verified in PR #389.
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
         with:
@@ -29,25 +30,21 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             build-essential \
             ca-certificates \
-            clang \
+            clang-14 \
             clang-format \
             libelf-dev \
             linux-headers-generic \
             linux-libc-dev \
-            llvm \
+            llvm-14 \
             openjdk-17-jdk \
             pkg-config
 
-      - name: Set up Clang
-        uses: egor-tensin/setup-clang@v1
-        with:
-          version: 14
-          platform: any
+          echo "/usr/lib/llvm-14/bin" >> "$GITHUB_PATH"
 
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version: "1.27"
+          go-version: "1.27.5"
           cache: true
 
       - name: Build JVM assets

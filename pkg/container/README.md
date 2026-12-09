@@ -4,7 +4,7 @@ Import `github.com/qpoint-io/qtap/pkg/container` to discover Docker and containe
 containers, look up cached metadata by ID, and enrich pod metadata through CRI.
 The package imports no other qtap packages and registers no qtap metrics.
 It remains part of qtap's Go module, so consumers inherit its dependency versions
-and Go requirement (currently Go 1.27.1).
+and Go requirement (currently Go 1.27.5).
 
 ## Use without telemetry
 

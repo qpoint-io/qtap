@@ -10,6 +10,40 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+func TestChunkedPostWithFixedLengthResponse(t *testing.T) {
+	recorder := NewTestCallbackRecorder()
+	parser := NewParser(t.Context(), recorder)
+	t.Cleanup(func() { _ = parser.Close() })
+	require.NoError(t, parser.ProcessEvent(PhaseRequest, loadTestData(t, "requests/post_chunked.txt")))
+	require.NoError(t, parser.ProcessEvent(PhaseResponse, loadTestData(t, "responses/content_length_body.txt")))
+	require.NoError(t, parser.Close())
+
+	state := recorder.GetState()
+	require.Empty(t, state.Errors)
+	if got, want := string(state.RequestBody), `{"chunk": 1, "data": "abc"}{"chunk": 2, "data": "defg"}`; got != want {
+		t.Errorf("decoded request body = %q, want %q", got, want)
+	}
+	require.True(t, state.RequestComplete)
+	if got, want := string(state.ResponseBody), `{"message": "Hello", "timestamp": 1234567}`; got != want {
+		t.Errorf("decoded response body = %q, want %q", got, want)
+	}
+	require.True(t, state.ResponseComplete)
+}
+
+func TestMultipleInterimResponses(t *testing.T) {
+	recorder := NewTestCallbackRecorder()
+	parser := NewParser(t.Context(), recorder)
+	defer parser.Close()
+
+	data := "HTTP/1.1 100 Continue\r\n\r\nHTTP/1.1 102 Processing\r\n\r\nHTTP/1.1 204 No Content\r\n\r\n"
+	require.NoError(t, parser.ProcessEvent(PhaseResponse, []byte(data)))
+	events, err := recorder.WaitForEvents(EventInterimResponse, EventInterimResponse, EventResponse)
+	require.NoError(t, err)
+	require.Equal(t, 100, events[0].Response.StatusCode)
+	require.Equal(t, 102, events[1].Response.StatusCode)
+	require.Equal(t, 204, events[2].Response.StatusCode)
+}
+
 // loadTestData loads test data from the testdata directory
 func loadTestData(t *testing.T, filename string) []byte {
 	t.Helper()
@@ -50,6 +84,7 @@ func TestSimpleHTTPTransactionWithChannels(t *testing.T) {
 	require.NotNil(t, event.Request)
 	require.Equal(t, "GET", event.Request.Method)
 	require.Equal(t, "/api/users", event.Request.RequestURI)
+	require.True(t, event.NoBody)
 
 	// Send response data
 	err = parser.ProcessEvent(PhaseResponse, responseData)
@@ -66,6 +101,7 @@ func TestSimpleHTTPTransactionWithChannels(t *testing.T) {
 	require.Equal(t, "application/json", respEvent.Response.Headers.Get("Content-Type"))
 
 	// Get final state to verify accumulated data
+	require.NoError(t, parser.Close())
 	state := recorder.GetState()
 	expectedBody := `[{"id": 1, "name": "John Doe", "email": "john@example.com"}, {"id": 2, "name": "Jane Doe"}]`
 	require.Equal(t, expectedBody, string(state.ResponseBody))
@@ -76,6 +112,7 @@ func TestHTTPTransactionTableDriven(t *testing.T) {
 	cases := []ParserTestCase{
 		{
 			Name:           "Simple GET with JSON response",
+			CloseAfterData: true,
 			RequestData:    loadTestData(t, "requests/get_simple.txt"),
 			ResponseData:   loadTestData(t, "responses/get_200_with_body.txt"),
 			ExpectedEvents: []EventType{EventRequest, EventResponse, EventResponseBody},

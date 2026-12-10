@@ -13,6 +13,31 @@ import (
 	"go.uber.org/zap"
 )
 
+func TestEventStoreExamples(t *testing.T) {
+	for _, tc := range []struct {
+		file     string
+		store    EventStoreType
+		protocol string
+	}{
+		{"sample-axiom.yaml", EventStoreType_AXIOM, ""},
+		{"sample-otel-grpc-eventstore.yaml", EventStoreType_OTEL, "grpc"},
+		{"sample-otel-http-eventstore.yaml", EventStoreType_OTEL, "http"},
+		{"sample-otel-stdout-eventstore.yaml", EventStoreType_OTEL, "stdout"},
+	} {
+		t.Run(tc.file, func(t *testing.T) {
+			data, err := os.ReadFile("../../examples/" + tc.file)
+			require.NoError(t, err)
+			cfg, err := UnmarshalConfig(data)
+			require.NoError(t, err)
+			require.NoError(t, cfg.Validate())
+			require.NotEmpty(t, cfg.Services.EventStores)
+			store := cfg.Services.EventStores[0]
+			assert.Equal(t, tc.store, store.Type)
+			assert.Equal(t, tc.protocol, store.Protocol)
+		})
+	}
+}
+
 // TestValidConfig tests the unmarshaling and validation of a valid YAML configuration
 func TestValidConfig(t *testing.T) {
 	yamlBlob := `

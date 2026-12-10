@@ -21,27 +21,7 @@ blocks go to standard output, so they can be redirected independently.
 
 ## Displayed container details
 
-Each callback prints one block:
-
-```text
-started runtime="docker" id="abcdef1234567890"
-  name:      "web"
-  image:     "nginx:latest"
-  digest:    "sha256:abc"
-  root_pid:  4242
-  rootfs:    "/var/lib/docker/overlay2/example/merged"
-  pod:       unavailable
-  namespace: unavailable
-  pod_uid:   unavailable
-  labels:    map["app":"web"]
-```
-
-Stopped and restarted callbacks show the same fields with a different event
-name. Empty strings, a zero root PID, and missing labels print as `unavailable`.
-Container names omit Docker's leading slash. IDs are shown in full. All string
-values, including label keys and values, are quoted so embedded newlines remain
-inside their field. One write per block keeps output from concurrent runtime
-callbacks together.
+Each callback prints one block. See the [formatting tests](main_test.go) for all fields and how missing values are displayed.
 
 Pod name, namespace, and UID come directly from runtime labels. The example does
 not call the lazy pod accessor or query CRI from a callback, and it does not
@@ -107,5 +87,3 @@ docker restart container-monitor-demo
 docker stop container-monitor-demo
 docker rm container-monitor-demo
 ```
-
-The module requires the same Go version as the checkout, currently Go 1.27.5.

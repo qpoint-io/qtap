@@ -21,7 +21,7 @@ An eBPF agent that captures traffic flowing through the Linux kernel. By attachi
 
 <br />
 
-Qtap shows you exactly what data is being sent and received in its original, unencrypted form while operating out-of-band with minimal overhead, without adding latency or disrupting application performance.
+Qtap observes traffic out of band and can show plaintext for supported TLS implementations.
 
 <br/>
 <div align="center">
@@ -122,23 +122,18 @@ for usage, runtime requirements, and callback limitations.
 - go1.27.5+
 - make
 - clang14 (version 14 is required)
+- OpenJDK 17
 - clang-tidy (optional/recommended)
 
 ### Quick Start
 
 ```bash
-$ git clone https://github.com/qpoint-io/qtap.git
-$ make build
+git clone https://github.com/qpoint-io/qtap.git
+cd qtap
+make build
 ```
 
-#### Popular `Makefile` targets
-
-These are the most commonly used targets by Qpoint devs:
-
-- `build` - generates the eBPF binaries and builds the Go application
-- `generate` - generates the eBPF binaries
-- `run` - runs a debug instance of the Qtap
-- `ci` - runs all of the ci checks (nice to use before pushing code)
+Run `make help` for build, test, and development targets.
 
 ## Telemetry
 
@@ -148,7 +143,7 @@ Tracing can be enabled by setting the `OTEL_TRACES_EXPORTER` and `OTEL_EXPORTER_
 
 ### Metrics
 
-We have two metrics endpoints on `localhost:10001`:
+The HTTP server listens on `0.0.0.0:10001` by default (override with `--httpd-listen`). From the same host, the two metrics endpoints are available via `localhost:10001`:
 
 - `/metrics` contains metrics that can be used to create dashboards for monitoring the activity on your system
 - `/system/metrics` contains metrics related to the health of the qtap agent

@@ -330,6 +330,12 @@ func TestParseHeaderBytes(t *testing.T) {
 			},
 		},
 		{
+			name:         "trim optional whitespace around header value",
+			input:        []byte("GET / HTTP/1.1\r\nHost: \texample.com \t\r\n\r\n"),
+			expectedReq:  "GET / HTTP/1.1",
+			expectedHdrs: map[string]string{"Host": "example.com"},
+		},
+		{
 			name:        "response status line",
 			input:       []byte("HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nContent-Length: 123\r\n\r\n"),
 			expectedReq: "HTTP/1.1 200 OK",

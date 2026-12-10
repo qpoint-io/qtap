@@ -1,3 +1,4 @@
+import { matchesFilter } from '@/stores/filter'
 import { computed, watchEffect } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useMySQLStore } from '@/stores/mysql'
@@ -62,29 +63,7 @@ export function useMySQL() {
         
         if (!fieldValue) return false
         
-        const filterValue = filter.value.toLowerCase()
-        const compareValue = fieldValue.toLowerCase()
-        
-        switch (filter.operator) {
-          case 'is':
-            return compareValue === filterValue
-          case 'is not':
-            return compareValue !== filterValue
-          case 'contains':
-            return compareValue.includes(filterValue)
-          case 'does not contain':
-            return !compareValue.includes(filterValue)
-          case 'starts with':
-            return compareValue.startsWith(filterValue)
-          case 'does not start with':
-            return !compareValue.startsWith(filterValue)
-          case 'ends with':
-            return compareValue.endsWith(filterValue)
-          case 'does not end with':
-            return !compareValue.endsWith(filterValue)
-          default:
-            return true
-        }
+        return matchesFilter(fieldValue, filter)
       })
     })
     

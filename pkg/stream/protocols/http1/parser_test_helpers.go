@@ -364,6 +364,7 @@ func RunParserTest(t *testing.T, tc ParserTestCase) {
 	// Create parser
 	ctx := t.Context()
 	parser := NewParser(ctx, recorder)
+	defer parser.Close()
 
 	// Send request data if provided
 	if tc.RequestData != nil {
@@ -377,14 +378,9 @@ func RunParserTest(t *testing.T, tc ParserTestCase) {
 		require.NoError(t, err, "failed to process response data")
 	}
 
-	// Close if requested (do this in a deferred function to ensure cleanup)
+	// Supply EOF and join both stream processors before validating a finished fixture.
 	if tc.CloseAfterData {
-		defer parser.Close()
-		// Give some time for data to be processed before closing
-		time.Sleep(10 * time.Millisecond)
-		parser.Close()
-	} else {
-		defer parser.Close()
+		require.NoError(t, parser.Close())
 	}
 
 	// Wait for expected events if specified

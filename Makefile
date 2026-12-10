@@ -169,13 +169,17 @@ generate: ## Run code generation
 # 🧪 Testing & Quality
 # =============================================================================
 .PHONY: test
-test: ## Run tests
+test: test-smoke-validator ## Run tests
 	@echo $(INFO) Running tests... $(RESET)
 	$(GOTESTSUM) --format pkgname --hide-summary=skipped --format-hide-empty-pkg --format-icons=hivis -- \
 		-timeout $(TEST_TIMEOUT) \
 		-run '$(TEST_PATTERN)' \
 		$(if $(SKIP_PATTERN),-skip '$(SKIP_PATTERN)') \
 		./...
+
+.PHONY: test-smoke-validator
+test-smoke-validator: ## Test the offline app smoke log validator
+	python3 -B -m unittest discover -s apps -p 'test_validate_smoke.py'
 
 .PHONY: e2e
 e2e: ## Run e2e tests

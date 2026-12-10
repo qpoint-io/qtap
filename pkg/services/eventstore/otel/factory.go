@@ -23,19 +23,6 @@ import (
 	"golang.org/x/term"
 )
 
-// Sample config:
-// eventstore:
-//   - type: otel
-//     endpoint: "localhost:4317"  # OTLP endpoint (gRPC: 4317, HTTP: 4318)
-//     protocol: grpc              # "grpc", "http", or "stdout"
-//     headers:                    # Optional headers for auth
-//       api-key: "${OTEL_API_KEY}"
-//     service_name: "qtap"
-//     environment: "production"
-//     tls:
-//       enabled: true
-//       insecure_skip_verify: false
-
 // ensure we implement the EventStore interface
 var _ eventstore.EventStore = (*EventStore)(nil)
 

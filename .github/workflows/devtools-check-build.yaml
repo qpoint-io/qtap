@@ -15,6 +15,17 @@ jobs:
         with:
           fetch-depth: 0
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Check DevTools types and templates
+        working-directory: pkg/devtools/app
+        run: |
+          npm ci --include=dev --ignore-scripts --no-audit --no-fund
+          npm run type-check
+          node --test tests/*.test.mjs
+
       - name: Check for source changes without build changes
         continue-on-error: true
         id: check_changes
@@ -61,8 +72,7 @@ jobs:
           if [ "$WARNING_FOUND" = true ]; then
             # Some source changes, especially dev dependency bumps, may not change the
             # generated single-file app. Verify the build before warning.
-            npm ci --include=dev --ignore-scripts --no-audit --no-fund --prefix pkg/devtools/app
-            npm run build --prefix pkg/devtools/app
+            npm run build-only --prefix pkg/devtools/app
 
             if git diff --quiet -- 'pkg/devtools/app/dist/**'; then
               echo "warning=false" >> $GITHUB_OUTPUT

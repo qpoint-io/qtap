@@ -33,31 +33,7 @@ const (
 	defaultPruneHighCardinality = true           // prune high cardinality nodes
 )
 
-// QscanConfig represents the configuration for the qscan plugin
-//
-// Example YAML configuration:
-// ```yaml
-//
-//	cache_ttl: 24h                 # How long to keep URLs in the cache (default: 24h)
-//	cache_size: 4096               # Maximum number of URLs to track (default: 4096)
-//	sample_baseline: 100           # Always sample first N requests per URL (default: 100)
-//	sample_rate: 0.1               # Sample rate after baseline (default: 0.1 or 10%)
-//	record_document: true          # Save a single JSON document; if false, nothing is saved (default: false)
-//	verbose: true                  # Print verbose output to the console (default: false)
-//	qscan_cloud: true              # Use the qscan cloud service (default: false)
-//	classifier:
-//	  min_learning_count: 5        # Minimum learning count for classifier (default: 5)
-//	  cardinality_threshold: 0.75  # Cardinality threshold for classifier (default: 0.75)
-//	  min_samples: 2               # Minimum samples for classifier (default: 2)
-//	  max_values_per_node: 100     # Maximum values per node (default: 100)
-//	  prune_high_cardinality: true # Prune high cardinality nodes (default: true)
-//	monitors:
-//	  - type: CREDIT_CARD          # Entity type to monitor
-//	    record_value: true         # Whether to record the value in the document
-//	  - type: EMAIL_ADDRESS
-//	    record_value: false
-//
-// ```
+// QscanConfig configures sampling and the options sent with scan artifacts.
 type QscanConfig struct {
 	CacheTTL          time.Duration    `json:"cacheTTL" yaml:"cache_ttl"`
 	CacheSize         int              `json:"cacheSize" yaml:"cache_size"`
@@ -65,7 +41,7 @@ type QscanConfig struct {
 	SampleRate        float64          `json:"sampleRate" yaml:"sample_rate"`
 	Classifier        ClassifierConfig `json:"classifier" yaml:"classifier"`
 	Monitors          []Monitor        `json:"monitors" yaml:"monitors"`
-	RecordDocument    bool             `json:"recordDocument" yaml:"record_document"` // Save a single JSON document; if false, nothing is saved
+	RecordDocument    bool             `json:"recordDocument" yaml:"record_document"`
 	Verbose           bool             `json:"verbose" yaml:"verbose"`
 	QscanCloudEnabled bool             `json:"qscanCloud" yaml:"qscan_cloud"`
 	ObjectStoreID     string           `json:"objectStoreID" yaml:"object_store_id"`

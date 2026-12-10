@@ -25,11 +25,15 @@ export function formatTimestamp(timestamp: string): string {
  * Format bytes to human-readable size like "1.2 KB"
  */
 export function formatBytes(bytes?: number): string {
-  if (!bytes) return '0 B'
-  const k = 1024
-  const sizes = ['B', 'KB', 'MB', 'GB']
-  const i = Math.floor(Math.log(bytes) / Math.log(k))
-  return Math.round(bytes / Math.pow(k, i)) + ' ' + sizes[i]
+  if (bytes === undefined || !Number.isFinite(bytes) || bytes <= 0) return '0 B'
+  const units = ['B', 'KB', 'MB', 'GB', 'TB', 'PB']
+  let size = bytes
+  let unit = 0
+  while (size >= 1024 && unit < units.length - 1) {
+    size /= 1024
+    unit++
+  }
+  return `${Number(size.toFixed(1))} ${units[unit]}`
 }
 
 /**

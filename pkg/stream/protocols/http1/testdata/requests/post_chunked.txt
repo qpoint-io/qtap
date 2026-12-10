@@ -4,8 +4,9 @@ Content-Type: application/json
 Transfer-Encoding: chunked
 User-Agent: ChunkedClient/1.0
 
-19
+1b
 {"chunk": 1, "data": "abc"}
-1a
+1c
 {"chunk": 2, "data": "defg"}
 0
+

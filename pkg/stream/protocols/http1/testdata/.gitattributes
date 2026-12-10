@@ -1,0 +1,2 @@
+# Preserve wire delimiters (including deliberately mixed line endings).
+*.txt -text whitespace=cr-at-eol,-blank-at-eof

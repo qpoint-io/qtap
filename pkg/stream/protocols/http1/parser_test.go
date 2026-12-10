@@ -20,9 +20,13 @@ func TestChunkedPostWithFixedLengthResponse(t *testing.T) {
 
 	state := recorder.GetState()
 	require.Empty(t, state.Errors)
-	require.Equal(t, `{"chunk": 1, "data": "abc"}{"chunk": 2, "data": "defg"}`, string(state.RequestBody))
+	if got, want := string(state.RequestBody), `{"chunk": 1, "data": "abc"}{"chunk": 2, "data": "defg"}`; got != want {
+		t.Errorf("decoded request body = %q, want %q", got, want)
+	}
 	require.True(t, state.RequestComplete)
-	require.Equal(t, `{"message": "Hello", "timestamp": 1234567}`, string(state.ResponseBody))
+	if got, want := string(state.ResponseBody), `{"message": "Hello", "timestamp": 1234567}`; got != want {
+		t.Errorf("decoded response body = %q, want %q", got, want)
+	}
 	require.True(t, state.ResponseComplete)
 }
 

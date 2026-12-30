@@ -9,7 +9,7 @@ import (
 // CoreMessageParsingAndFraming tests fundamental HTTP/1.1 message parsing
 // These tests validate the parser's ability to correctly interpret start-lines, headers,
 // and message framing rules according to RFC 9112.
-func CoreMessageParsingAndFraming(t *testing.T) {
+func TestCoreMessageParsingAndFraming(t *testing.T) {
 	cases := []ParserTestCase{
 		{
 			Name:           "Parse Standard Origin-Form Request (RFC 9112 Section 3.2.1)",
@@ -80,6 +80,7 @@ func CoreMessageParsingAndFraming(t *testing.T) {
 		},
 		{
 			Name:           "Parse Standard Status-Line (RFC 9112 Section 4)",
+			CloseAfterData: true,
 			ResponseData:   loadTestData(t, "responses/standard_200.txt"),
 			ExpectedEvents: []EventType{EventResponse, EventResponseBody},
 			Validate: func(t *testing.T, state TestState) {
@@ -93,6 +94,7 @@ func CoreMessageParsingAndFraming(t *testing.T) {
 		},
 		{
 			Name:           "Parse Status-Line with Empty Reason-Phrase (RFC 9112 Section 4)",
+			CloseAfterData: true,
 			ResponseData:   loadTestData(t, "responses/empty_reason_phrase.txt"),
 			ExpectedEvents: []EventType{EventResponse, EventResponseBody},
 			Validate: func(t *testing.T, state TestState) {
@@ -117,6 +119,7 @@ func CoreMessageParsingAndFraming(t *testing.T) {
 		},
 		{
 			Name:           "Framing Precedence - Transfer-Encoding Overrides Content-Length (RFC 9112 Section 6.3)",
+			CloseAfterData: true,
 			RequestData:    loadTestData(t, "requests/conflicting_framing.txt"),
 			ExpectedEvents: []EventType{EventRequest, EventRequestBody},
 			Validate: func(t *testing.T, state TestState) {
@@ -138,10 +141,11 @@ func CoreMessageParsingAndFraming(t *testing.T) {
 
 // DetailedBodyContentParsing tests the correct parsing of message bodies
 // according to the framing mechanism determined by headers (Content-Length, Transfer-Encoding).
-func DetailedBodyContentParsing(t *testing.T) {
+func TestDetailedBodyContentParsing(t *testing.T) {
 	cases := []ParserTestCase{
 		{
 			Name:           "Parse Content-Length Body Correctly",
+			CloseAfterData: true,
 			RequestData:    loadTestData(t, "requests/post_with_body.txt"),
 			ExpectedEvents: []EventType{EventRequest, EventRequestBody},
 			Validate: func(t *testing.T, state TestState) {
@@ -181,6 +185,7 @@ func DetailedBodyContentParsing(t *testing.T) {
 		},
 		{
 			Name:           "Parse Multi-Chunk Transfer-Encoding: chunked Body (RFC 9112 Section 7.1)",
+			CloseAfterData: true,
 			ResponseData:   loadTestData(t, "responses/chunked_multi.txt"),
 			ExpectedEvents: []EventType{EventResponse, EventResponseBody},
 			Validate: func(t *testing.T, state TestState) {
@@ -194,6 +199,7 @@ func DetailedBodyContentParsing(t *testing.T) {
 		},
 		{
 			Name:           "Parse Chunked Body with Extensions and Trailers (RFC 9112 Sections 7.1.1 and 7.1.2)",
+			CloseAfterData: true,
 			ResponseData:   loadTestData(t, "responses/chunked_with_trailers.txt"),
 			ExpectedEvents: []EventType{EventResponse, EventResponseBody},
 			Validate: func(t *testing.T, state TestState) {
@@ -209,6 +215,7 @@ func DetailedBodyContentParsing(t *testing.T) {
 		},
 		{
 			Name:           "Parse Chunked Body with Extensions",
+			CloseAfterData: true,
 			ResponseData:   loadTestData(t, "responses/chunked_with_extensions.txt"),
 			ExpectedEvents: []EventType{EventResponse, EventResponseBody},
 			Validate: func(t *testing.T, state TestState) {
@@ -221,6 +228,7 @@ func DetailedBodyContentParsing(t *testing.T) {
 		},
 		{
 			Name:           "Parse Simple Chunked Response",
+			CloseAfterData: true,
 			ResponseData:   loadTestData(t, "responses/chunked_simple.txt"),
 			ExpectedEvents: []EventType{EventResponse, EventResponseBody},
 			Validate: func(t *testing.T, state TestState) {
@@ -237,7 +245,7 @@ func DetailedBodyContentParsing(t *testing.T) {
 
 // RobustnessAndMalformedMessageHandling tests the parser's resilience
 // to common non-standard variations and graceful handling of incomplete or corrupted data.
-func RobustnessAndMalformedMessageHandling(t *testing.T) {
+func TestRobustnessAndMalformedMessageHandling(t *testing.T) {
 	cases := []ParserTestCase{
 		{
 			Name:           "Accept LF-Only Line Terminators (RFC 9112 Section 2.2)",
@@ -296,10 +304,11 @@ func RobustnessAndMalformedMessageHandling(t *testing.T) {
 
 // ObservabilityFocused tests scenarios specific to observability parsing
 // where the parser should extract maximum useful information even from non-standard input.
-func ObservabilityFocused(t *testing.T) {
+func TestObservabilityFocused(t *testing.T) {
 	cases := []ParserTestCase{
 		{
 			Name:           "Parse Conflicting Framing Headers for Analysis",
+			CloseAfterData: true,
 			RequestData:    loadTestData(t, "requests/conflicting_framing.txt"),
 			ExpectedEvents: []EventType{EventRequest, EventRequestBody},
 			Validate: func(t *testing.T, state TestState) {
@@ -351,7 +360,7 @@ func ObservabilityFocused(t *testing.T) {
 
 // EdgeCasesAndObsoleteSyntax tests less common but important features
 // for full RFC compliance and real-world traffic handling.
-func EdgeCasesAndObsoleteSyntax(t *testing.T) {
+func TestEdgeCasesAndObsoleteSyntax(t *testing.T) {
 	cases := []ParserTestCase{
 		{
 			Name:           "Handle Obsolete Line Folding in Headers (RFC 9112 Section 5.2)",
@@ -381,6 +390,7 @@ func EdgeCasesAndObsoleteSyntax(t *testing.T) {
 		},
 		{
 			Name:           "Handle 100 Continue Intermediate Response (RFC 9112 Section 9.2)",
+			CloseAfterData: true,
 			ResponseData:   loadTestData(t, "responses/100_then_200.txt"),
 			ExpectedEvents: []EventType{EventInterimResponse, EventResponse, EventResponseBody},
 			Validate: func(t *testing.T, state TestState) {

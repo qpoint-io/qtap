@@ -2,24 +2,9 @@
 
 Import `github.com/qpoint-io/qtap/pkg/container` to discover Docker and containerd
 containers, look up cached metadata by ID, and enrich pod metadata through CRI.
-The package imports no other qtap packages and registers no qtap metrics.
-It remains part of qtap's Go module, so consumers inherit its dependency versions
-and Go requirement (currently Go 1.27.5).
+The package can run without QTap telemetry. It shares QTap's [Go module](../../go.mod).
 
 ## Use without telemetry
-
-```go
-ctx, cancel := context.WithCancel(context.Background())
-defer cancel()
-
-manager := container.NewManager(zap.NewNop(), "", "", "", container.Callbacks{})
-if err := manager.Start(ctx); err != nil {
-    return err
-}
-if c := manager.GetByID(containerID); c != nil {
-    fmt.Println(c.ID, c.TidyName(), c.Image)
-}
-```
 
 See the [compilable examples](example_test.go) for complete imports and explicit
 handling of a missing container. Lookup accepts a full or 12-character ID and
@@ -41,17 +26,6 @@ construction and pod enrichment do not consistently use that context.
 
 ## Optional reporting
 
-Pass only the handlers your application needs:
-
-```go
-callbacks := container.Callbacks{
-    Started: func(c *container.Container, runtime string) {
-        fmt.Println("discovered", runtime, c.ID)
-    },
-}
-manager := container.NewManager(logger, dockerEndpoint, containerdEndpoint, criEndpoint, callbacks)
-```
-
 `Started` reports newly cached containers, including initial discovery. Cache
 updates do not emit another start. `Stopped` reports removal of a cached
 container. `Restarted` reports the existing Docker restart notifications;
@@ -69,21 +43,3 @@ delivery guarantee.
 `NewManager`, `NewDockerAccessor`, and `NewContainerdAccessor` now require a final
 `Callbacks` argument. Append `container.Callbacks{}` for discovery without
 reporting. Lookup and metadata APIs are unchanged.
-
-Qtap creates its telemetry adapter once with its product registry and passes the
-resulting callbacks to the manager. Metric registration happens during that
-explicit initialization, preserving the existing `qtap_container_*` names.
-
-## Checks
-
-From the repository root:
-
-```sh
-go test -race -timeout 120s ./pkg/container ./pkg/telemetry/containermetrics ./pkg/process
-go test ./pkg/container -run '^TestNoQTapDependencies$'
-```
-
-Tests use a local HTTP stub and in-memory container records; they require no live
-runtime or telemetry setup. The examples compile with the tests and are not run
-against the host. The dependency check inspects the production Go dependency
-graph, including transitive imports.

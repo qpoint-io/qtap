@@ -19,29 +19,7 @@ managers. It retains QTap's current process model and combined BPF collection.
 
 ## Displayed process details
 
-Started and replaced events print one labeled block per callback:
-
-```
-started pid=4242 existing=false tracked=true
-  exe:       "/usr/bin/sleep"
-  binary:    "sleep"
-  args:      ["30"]
-  user:      "root" uid=0
-  cgroup:    "/user.slice/user-0.slice/session-1.scope"
-  container: "root"
-  pod:       unavailable
-  root:      "/proc/4242/root"
-replaced pid=4242 existing=false
-  exe:       "/usr/bin/cat"
-  binary:    "cat"
-  args:      not captured
-  user:      "root" uid=0
-  cgroup:    "/user.slice/user-0.slice/session-1.scope"
-  container: "root"
-  pod:       unavailable
-  root:      "/proc/4242/root"
-stopped pid=4242 exit_code=0
-```
+See the [formatting tests](format_test.go) for example event fields and missing values.
 
 `existing` is the `PredatesQpoint` marker for processes found during startup
 enumeration, and `tracked` is the registry lookup made from the started
@@ -158,29 +136,7 @@ go test -mod=readonly ./...
 sudo go test -mod=readonly -tags integration -v -count=1 ./...
 ```
 
-The first command verifies compilation from a separate module without loading
-BPF. The integration test loads real probes, observes a process that existed
-before startup, launches a controlled child, checks registry queries, and asks
-the child to replace itself and exit. The example's printing observer is
-registered alongside the recording observer, so running the test with `-race`
-also checks its field reads against the manager's updates. The formatting test
-in the same package runs without BPF privileges. Each transition is driven after observing
-the preceding callback; this tests the supported flow without asserting a new
-ordering guarantee. It also checks shutdown. The test requires the runtime
-prerequisites and fails rather than silently skipping when discovery cannot
-start. Each test program constructs only one manager.
-
-The external failure test runs a consumer without BPF privileges and verifies
-that a permission error is returned while the host program continues. Additional
-resource-ownership tests can be run from the repository root:
-
-```sh
-sudo go test -tags integration -v -count=1 ./pkg/process
-```
-
-These use real BPF resources to force reader setup failure and a failure after
-the first process probe has attached. They verify that owned descriptors are
-closed and that the first probe no longer keeps its program alive in the kernel.
+Only the integration command requires working BPF probes.
 
 ## QTap's shared collection
 
@@ -199,7 +155,3 @@ process-filtering regression:
 sudo go test -tags integration -count=1 ./pkg/process
 sudo go test -tags e2e -run '^TestProcessFiltering$' -count=1 ./e2e
 ```
-
-The repository's e2e workflow also runs the public external consumer and resource
-ownership checks. Normal repository tests compile the external module without
-loading BPF.

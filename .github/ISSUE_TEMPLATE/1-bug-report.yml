@@ -1,0 +1,31 @@
+name: "🐛 Bug report"
+description: Report a problem with Qtap.
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Qtap version
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Operating system, kernel, and container runtime
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: What happened?
+      description: Include what you expected and how the problem affected you.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Include a minimal example or project link if available.
+  - type: textarea
+    id: fix
+    attributes:
+      label: Possible cause or fix

@@ -202,7 +202,7 @@ import PlayIcon from '@/components/icons/PlayIcon.vue'
 import PauseIcon from '@/components/icons/PauseIcon.vue'
 import ClearIcon from '@/components/icons/ClearIcon.vue'
 import FilterIcon from '@/components/icons/FilterIcon.vue'
-import type { Filter, Operator } from '@/stores/filter'
+import { availableOperators, type Filter, type Operator } from '@/stores/filter'
 
 // Types
 interface FilterItem {
@@ -280,18 +280,6 @@ function isFocusWithinFilter(filterId: string): boolean {
          activeEl === operatorInputRefs.get(filterId) ||
          activeEl === valueInputRefs.get(filterId)
 }
-
-// Available operators
-const availableOperators: Operator[] = [
-  'is',
-  'is not',
-  'contains',
-  'starts with',
-  'does not start with',
-  'does not contain',
-  'ends with',
-  'does not end with'
-]
 
 // Generate unique ID for filters
 function generateFilterId(): string {
@@ -474,7 +462,7 @@ function onKeyKeydown(event: KeyboardEvent, filter: FilterItem) {
 }
 
 // Get filtered operators based on current input
-function getFilteredOperators(filter: FilterItem): Operator[] {
+function getFilteredOperators(filter: FilterItem): readonly Operator[] {
   if (!filter.operator || typeof filter.operator !== 'string') return availableOperators
   
   const searchTerm = filter.operator.toLowerCase()
